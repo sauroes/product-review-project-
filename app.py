@@ -54,7 +54,7 @@ with st.sidebar:
     source = st.radio("Data source", ["Collected Google Play reviews", "Upload CSV"])
     sample_size = st.select_slider(
         "Reviews to analyse",
-        options=[100, 200, 300, 400, 600, 800],
+        options=[60, 120, 180, 240, 360],
         value=DEFAULT_SAMPLE_SIZE,
         help="A bounded sample keeps local analysis practical on a laptop GPU. Newest reviews are selected first.",
     )
