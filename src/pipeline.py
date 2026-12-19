@@ -130,7 +130,14 @@ def analyze_reviews(reviews, base_url, model, sample_size=DEFAULT_SAMPLE_SIZE, p
 
     # Reviews arrive newest-first from the collector. Cap the default workload so a
     # 4 GB laptop GPU does not receive thousands of reviews in one giant prompt.
-    selected = reviews[: max(1, int(sample_size))]
+    target = min(len(reviews), max(1, int(sample_size)))
+    if target == 1:
+        selected = [reviews[0]]
+    else:
+        # Spread the sample across the full date-sorted review window so the
+        # category trend is not based only on the newest reviews.
+        positions = [round(i * (len(reviews) - 1) / (target - 1)) for i in range(target)]
+        selected = [reviews[i] for i in positions]
     indexed = []
     for idx, review in enumerate(selected, start=1):
         row = dict(review)
