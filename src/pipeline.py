@@ -8,8 +8,8 @@ import pandas as pd
 import requests
 
 
-BATCH_SIZE = 40
-DEFAULT_SAMPLE_SIZE = 400
+BATCH_SIZE = 12
+DEFAULT_SAMPLE_SIZE = 120
 
 
 def check_ollama(base_url):
@@ -92,7 +92,7 @@ def _analyse_batch(batch, base_url, model):
     payload = [
         {
             "id": r["_analysis_id"],
-            "text": str(r.get("review_text", ""))[:900],
+            "text": str(r.get("review_text", ""))[:700],
             "rating": str(r.get("rating", "")),
             "date": str(r.get("review_date", "")),
         }
