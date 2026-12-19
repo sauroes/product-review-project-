@@ -107,7 +107,8 @@ Return valid JSON with this exact shape:
     {{"theme":"short specific label","summary":"what customers report","sentiment":"positive|negative|mixed","evidence_ids":[1,2]}}
   ],
   "fee_confusion": {{"issue":"specific recurring fee or charge confusion, or empty string","evidence_ids":[1,2]}},
-  "quotes": [{{"review_id":1,"quote":"exact continuous wording copied from the review"}}]
+  "quotes": [{{"review_id":1,"quote":"exact continuous wording copied from the review"}}],
+  "review_labels": [{{"review_id":1,"category":"short specific review type","sentiment":"positive|negative|neutral|mixed","rationale":"brief reason based only on this review"}}]
 }}
 Rules:
 - Return at most 5 themes, only when supported by at least 2 reviews in this batch.
@@ -115,6 +116,8 @@ Rules:
 - Return up to 3 exact quotes that show useful customer evidence.
 - Fee confusion counts only when at least 2 reviews explicitly show the same confusion.
 - If there is no evidence, use empty arrays and an empty fee issue.
+- Assign EVERY review exactly one primary category, using consistent concise labels for similar reviews (examples: login/access, order execution, charts/data, pricing/charges, app performance, customer support, onboarding, feature request, positive experience, other).
+- Use "Other / unclear" when the review is too vague. For each review, classify sentiment and give a short evidence-based rationale. Use only IDs from this batch.
 REVIEWS:
 {json.dumps(payload, ensure_ascii=False)}
 """
@@ -139,6 +142,7 @@ def analyze_reviews(reviews, base_url, model, sample_size=DEFAULT_SAMPLE_SIZE, p
     theme_summaries = defaultdict(list)
     theme_sentiments = defaultdict(list)
     verified_quotes = {}
+    review_labels = {}
     fee_evidence = set()
     fee_issues = []
     failed_batches = 0
@@ -165,6 +169,28 @@ def analyze_reviews(reviews, base_url, model, sample_size=DEFAULT_SAMPLE_SIZE, p
                 theme_summaries[key].append(str(theme["summary"]).strip())
             if theme.get("sentiment"):
                 theme_sentiments[key].append(str(theme["sentiment"]).strip().lower())
+
+        for label in result.get("review_labels", []) if isinstance(result.get("review_labels"), list) else []:
+            try:
+                review_id = int(label.get("review_id"))
+            except (TypeError, ValueError):
+                continue
+            if review_id not in allowed_ids:
+                continue
+            category = str(label.get("category", "Other / unclear")).strip() or "Other / unclear"
+            sentiment = str(label.get("sentiment", "mixed")).strip().lower()
+            if sentiment not in {"positive", "negative", "neutral", "mixed"}:
+                sentiment = "mixed"
+            original = review_by_id[review_id]
+            review_labels[review_id] = {
+                "review_id": review_id,
+                "review_date": str(original.get("review_date", "")),
+                "rating": str(original.get("rating", "")),
+                "review_text": str(original.get("review_text", "")),
+                "category": category,
+                "sentiment": sentiment,
+                "rationale": str(label.get("rationale", "")).strip(),
+            }
 
         fee = result.get("fee_confusion", {})
         if isinstance(fee, dict):
@@ -204,6 +230,23 @@ def analyze_reviews(reviews, base_url, model, sample_size=DEFAULT_SAMPLE_SIZE, p
         })
     themes.sort(key=lambda x: x["review_count"], reverse=True)
 
+    category_groups = defaultdict(list)
+    for item in review_labels.values():
+        category_groups[item["category"]].append(item)
+    category_summary = []
+    labelled_total = len(review_labels)
+    for category, items in sorted(category_groups.items(), key=lambda pair: len(pair[1]), reverse=True):
+        sentiments = [x["sentiment"] for x in items]
+        sentiment = max(set(sentiments), key=sentiments.count) if sentiments else "mixed"
+        rationales = list(dict.fromkeys(x["rationale"] for x in items if x["rationale"]))
+        category_summary.append({
+            "category": category,
+            "count": len(items),
+            "share": round(100 * len(items) / labelled_total, 1) if labelled_total else 0,
+            "dominant_sentiment": sentiment,
+            "what_reviews_suggest": " ".join(rationales[:3]) or "Inspect the source reviews to understand this category.",
+        })
+
     fee_text = "Not identified in the analysed sample."
     if fee_evidence and fee_issues:
         fee_text = (
@@ -216,11 +259,14 @@ def analyze_reviews(reviews, base_url, model, sample_size=DEFAULT_SAMPLE_SIZE, p
         "fee_confusion": fee_text,
         "fee_evidence_ids": sorted(fee_evidence),
         "quotes": list(verified_quotes.values())[:3],
+        "review_classifications": sorted(review_labels.values(), key=lambda x: x["review_id"]),
+        "category_summary": category_summary,
         "analysis_stats": {
             "available_reviews": len(reviews),
             "analysed_reviews": len(selected),
             "batch_count": len(batches),
             "failed_batches": failed_batches,
+            "labelled_reviews": labelled_total,
         },
     }
 
@@ -264,8 +310,14 @@ def build_outputs(result, reviews):
     lines += [f"{i + 1}. {action}" for i, action in enumerate(actions[:3])]
     pulse = " ".join("\n".join(lines).split()[:250])
 
+    category_summary = result.get("category_summary", [])
+    markdown = "# Groww Weekly Product Pulse\n\n" + pulse + "\n\n## Review categories\n"
+    for item in category_summary:
+        markdown += (f"\n### {item['category']} — {item['count']} reviews ({item['share']}%)\n"
+                     f"Dominant sentiment: {item['dominant_sentiment']}.\n"
+                     f"What reviews suggest: {item['what_reviews_suggest']}\n")
+    markdown += "\n## Verified quotes\n"
     quote_items = result.get("quotes", [])
-    markdown = "# Groww Weekly Product Pulse\n\n" + pulse + "\n\n## Verified quotes\n"
     markdown += "\n".join(f"- “{q['quote']}”" for q in quote_items) if quote_items else "- No quotes passed exact-text verification."
     markdown += "\n\n## Fee confusion\n\n" + result.get("fee_confusion", "Not identified.")
     return {
