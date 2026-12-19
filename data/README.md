@@ -1,0 +1,1 @@
+The automated collector creates `groww_reviews.sqlite3` in this folder. The database is local and must not be committed to GitHub. Raw review exports and local databases are excluded by `.gitignore`.
