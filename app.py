@@ -68,7 +68,7 @@ with st.sidebar:
         "Reviews to analyse",
         options=[60, 120, 180, 240, 360],
         value=DEFAULT_SAMPLE_SIZE,
-        help="A bounded sample keeps local analysis practical on a laptop GPU. Newest reviews are selected first.",
+        help="A bounded sample keeps local analysis practical on a laptop GPU. The sample is spread across the selected date window to support trend comparisons.",
     )
     st.divider()
     connected = check_ollama(base_url)
@@ -156,16 +156,60 @@ if "result" in st.session_state and "outputs" in st.session_state:
         f"{stats.get('analysed_reviews', 0):,} analysed of {stats.get('available_reviews', 0):,} available · "
         f"{stats.get('batch_count', 0)} batches · {stats.get('failed_batches', 0)} failed"
     )
-    tab_pulse, tab_themes, tab_evidence, tab_fees, tab_export = st.tabs(
-        ["Pulse", "Themes", "Review evidence", "Fee confusion", "Export"]
+    tab_pulse, tab_trends, tab_themes, tab_evidence, tab_fees, tab_export = st.tabs(
+        ["Overview", "Trends & categories", "Themes", "Review evidence", "Fee confusion", "Export"]
     )
 
     with tab_pulse:
         st.markdown('<div class="panel">', unsafe_allow_html=True)
         st.markdown(outputs["product_pulse"])
         st.markdown('</div>', unsafe_allow_html=True)
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Reviews analysed", f"{stats.get('analysed_reviews', 0):,}")
+        m2.metric("Reviews classified", f"{stats.get('labelled_reviews', 0):,}")
+        m3.metric("Analysis batches failed", f"{stats.get('failed_batches', 0):,}")
         if stats.get("analysed_reviews", 0) < stats.get("available_reviews", 0):
-            st.info("This report is based on a bounded sample, not every available review. Increase the sample size in the sidebar to analyse more.")
+            st.info("This is a stratified sample spread across the selected date window, not a classification of every review. Increase the sample size for more evidence.")
+    with tab_trends:
+        st.markdown("### Review volume over time")
+        all_dates = pd.DataFrame({"review_date": [r.get("review_date") for r in reviews]})
+        all_dates["review_date"] = pd.to_datetime(all_dates["review_date"], errors="coerce", utc=True)
+        all_dates = all_dates.dropna(subset=["review_date"])
+        if not all_dates.empty:
+            all_dates["Week"] = all_dates["review_date"].dt.to_period("W").astype(str)
+            volume = all_dates.groupby("Week").size().rename("All collected reviews")
+            st.line_chart(volume, color="#35c995")
+        else:
+            st.info("Review dates are unavailable, so volume trends cannot be plotted.")
+
+        labels = pd.DataFrame(result.get("review_classifications", []))
+        st.markdown("### Which types of reviews are appearing?")
+        if not labels.empty:
+            labels["review_date"] = pd.to_datetime(labels["review_date"], errors="coerce", utc=True)
+            labels = labels.dropna(subset=["review_date"])
+            labels["Week"] = labels["review_date"].dt.to_period("W").astype(str)
+            category_counts = labels["category"].value_counts().rename_axis("Review type").reset_index(name="Reviews")
+            st.bar_chart(category_counts.set_index("Review type"), color="#35c995")
+            weekly_categories = labels.pivot_table(index="Week", columns="category", values="review_id", aggfunc="count", fill_value=0)
+            st.markdown("### Category movement week by week")
+            st.line_chart(weekly_categories)
+            st.caption("Category trend counts come from the analysed sample. Overall weekly volume above uses all reviews in the selected date window.")
+            st.markdown("### Category breakdown and what it suggests")
+            summary = pd.DataFrame(result.get("category_summary", []))
+            if not summary.empty:
+                st.dataframe(summary.rename(columns={
+                    "category": "Review type",
+                    "count": "Reviews",
+                    "share": "Share of classified sample (%)",
+                    "dominant_sentiment": "Main sentiment",
+                    "what_reviews_suggest": "What customers appear to be saying",
+                }), use_container_width=True, hide_index=True)
+            category_options = ["All categories"] + category_counts["Review type"].tolist()
+            chosen_category = st.selectbox("Filter individual reviews by type", category_options)
+            shown = labels if chosen_category == "All categories" else labels[labels["category"] == chosen_category]
+            st.dataframe(shown[["review_date", "category", "sentiment", "rating", "rationale", "review_text"]], use_container_width=True, hide_index=True)
+        else:
+            st.warning("The model did not return review-level classifications. Run the analysis again with the updated pipeline.")
     with tab_themes:
         themes = result.get("themes", [])
         if themes:
