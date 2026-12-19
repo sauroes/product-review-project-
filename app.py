@@ -17,21 +17,43 @@ st.set_page_config(page_title="Groww | Product Pulse", page_icon="📈", layout=
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-:root { --ink:#17211f; --muted:#68756f; --line:#e5ebe7; --green:#087f5b; }
-html, body, [class*="css"] { font-family:'DM Sans',sans-serif; color:var(--ink); }
-.stApp { background:#f7f9f7; }
+:root { --ink:#17211f; --muted:#53635c; --line:#dce5df; --green:#087f5b; }
+html, body, [data-testid="stAppViewContainer"], [data-testid="stApp"], .stApp,
+[data-testid="stAppViewContainer"] p, [data-testid="stAppViewContainer"] label,
+[data-testid="stAppViewContainer"] span, [data-testid="stAppViewContainer"] li,
+[data-testid="stAppViewContainer"] div { font-family:'DM Sans',sans-serif; }
+.stApp { background:#f7f9f7 !important; color:#17211f !important; }
+[data-testid="stAppViewContainer"] { color:#17211f !important; }
+[data-testid="stAppViewContainer"] p, [data-testid="stAppViewContainer"] label,
+[data-testid="stAppViewContainer"] span, [data-testid="stAppViewContainer"] li,
+[data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label,
+[data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"] p {
+  color:#26352f !important;
+}
 .block-container { max-width:1180px; padding-top:2rem; padding-bottom:3rem; }
-h1,h2,h3 { font-family:'Manrope',sans-serif !important; letter-spacing:-.035em; }
-.hero { background:linear-gradient(120deg,#102b25,#174b3c); color:white; padding:30px 34px; border-radius:20px; margin-bottom:22px; }
-.hero-kicker { color:#a9d8c2; text-transform:uppercase; letter-spacing:.13em; font-size:11px; font-weight:700; }
-.hero h1 { color:white; font-size:34px; margin:8px 0 6px; }
-.hero p { color:#d4e6dd; margin:0; font-size:14px; }
-.panel { background:white; border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin:8px 0 16px; }
+h1,h2,h3 { font-family:'Manrope',sans-serif !important; letter-spacing:-.035em; color:#17211f !important; }
+.hero { background:linear-gradient(120deg,#102b25,#174b3c); color:white !important; padding:30px 34px; border-radius:20px; margin-bottom:22px; }
+.hero-kicker { color:#a9d8c2 !important; text-transform:uppercase; letter-spacing:.13em; font-size:11px; font-weight:700; }
+.hero h1 { color:white !important; font-size:34px; margin:8px 0 6px; }
+.hero p { color:#e1eee8 !important; margin:0; font-size:14px; }
+.panel { background:white; border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin:8px 0 16px; color:#17211f !important; }
 div[data-testid="stMetric"] { background:white; border:1px solid var(--line); padding:15px 17px; border-radius:14px; }
-div.stButton > button[kind="primary"] { background:#087f5b; border:0; border-radius:10px; font-weight:700; padding:.65rem 1.2rem; }
+div[data-testid="stMetricLabel"], div[data-testid="stMetricLabel"] p { color:#53635c !important; opacity:1 !important; }
+div[data-testid="stMetricValue"], div[data-testid="stMetricValue"] div { color:#17211f !important; opacity:1 !important; }
+[data-testid="stTextInput"] input, [data-testid="stNumberInput"] input {
+  background:#ffffff !important; color:#17211f !important; border:1px solid #cbd8d0 !important;
+}
+[data-testid="stSelectbox"] div, [data-testid="stRadio"] label, [data-testid="stSlider"] {
+  color:#26352f !important;
+}
+div.stButton > button[kind="primary"] { background:#087f5b; color:white !important; border:0; border-radius:10px; font-weight:700; padding:.65rem 1.2rem; }
 div.stButton > button { border-radius:10px; }
-section[data-testid="stSidebar"] { background:#f0f4f1; border-right:1px solid var(--line); }
-.quote { border-left:3px solid #0a956a; background:#f3f8f5; padding:13px 16px; border-radius:0 10px 10px 0; margin:9px 0; font-size:14px; }
+section[data-testid="stSidebar"] { background:#f0f4f1 !important; border-right:1px solid var(--line); }
+section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span, section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] {
+  color:#26352f !important; opacity:1 !important;
+}
+.quote { border-left:3px solid #0a956a; background:#f3f8f5; color:#17211f !important; padding:13px 16px; border-radius:0 10px 10px 0; margin:9px 0; font-size:14px; }
 div[data-testid="stAlert"] { border-radius:12px; }
 footer {visibility:hidden;}
 </style>
