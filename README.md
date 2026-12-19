@@ -1,18 +1,18 @@
 # Groww Review Pulse
 
-A local-first product feedback pipeline for public Groww app reviews.
+A local-first product-feedback pipeline for public Groww app reviews.
 
-## Automatic review collection (initial stage)
+## Automatic collection
 
-The collector fetches recent public reviews from the Groww Google Play listing in India and stores them in a local SQLite database. It deduplicates by the Google Play review ID, so repeat runs add only newly seen reviews.
+The collector fetches recent public reviews from Groww's Google Play listing in India. It stores them in a local SQLite database and deduplicates by Google Play review ID. Repeated runs add only newly seen reviews.
 
-**Important:** the collector runs on your Windows computer, not on GitHub. Your computer must be on and connected to the internet when the scheduled task runs. This approach lets the later analysis use your local Ollama model without a paid hosted AI API.
+The collector runs on your Windows PC, not on GitHub. The PC must be awake and online when the scheduled task runs. Ollama is used for analysis locally, so no paid hosted AI API is required.
 
-## Setup on Windows
+## Windows setup
 
-1. Install Python 3.10 or newer.
-2. Clone this repository, then open PowerShell in the repository folder.
-3. Create and activate a virtual environment:
+1. Install Python 3.10+ and Ollama.
+2. Clone this repository and open PowerShell in the repository folder.
+3. Create an environment and install dependencies:
 
    ```powershell
    py -m venv .venv
@@ -20,31 +20,56 @@ The collector fetches recent public reviews from the Groww Google Play listing i
    pip install -r requirements.txt
    ```
 
-4. Run the collector once:
+4. Fetch the first batch:
 
    ```powershell
    python scripts/fetch_reviews.py --count 200
    ```
 
-5. Confirm that it prints the number of new reviews and creates `data/groww_reviews.sqlite3`.
+5. Install the daily 8:00 AM collector task:
 
-## Schedule it daily with Windows Task Scheduler
+   ```powershell
+   .\scripts\install_daily_task.ps1
+   ```
 
-The next setup stage will add a Windows Task Scheduler command to run the collector daily. The PC must be awake and online. Ollama will be used by the analysis stage; fetching reviews does not require Ollama.
+6. Run it immediately if desired:
 
-## Planned pipeline
+   ```powershell
+   Start-ScheduledTask -TaskName GrowwReviewPulseDailyFetch
+   ```
 
-1. Fetch recent public Play Store reviews.
-2. Deduplicate and store them locally.
-3. Analyse the selected rolling period using local Ollama.
-4. Generate a weekly product pulse, theme counts, verified quotes, and fee-confusion signals.
-5. Pause for human approval before any Google Docs update or Gmail draft creation.
+7. Pull a local model if you have not already:
 
-## Scope and limitations
+   ```powershell
+   ollama pull qwen2.5:7b
+   ```
 
-- Current collector: Google Play, India, English-language reviews.
-- It does not bypass login walls, CAPTCHAs, or access controls.
-- Store availability and scraping behaviour can change; use reasonable request frequency and respect the platform's terms.
+8. Launch the dashboard:
+
+   ```powershell
+   streamlit run app.py
+   ```
+
+## Current capabilities
+
+- Fetch latest public Google Play reviews for Groww India.
+- Store reviews locally in SQLite; deduplicate by review ID.
+- Daily collection through Windows Task Scheduler.
+- Select a rolling 1–12 week review window.
+- Analyse with local Ollama.
+- Cluster up to five themes and show the top three.
+- Verify generated quotes against exact source text.
+- Generate a product pulse capped at 250 words.
+- Require human approval before exporting Markdown or JSON.
+
+## Current limitations
+
+- Source: Google Play India, English-language reviews only.
+- The fetcher depends on public listing access and the third-party google-play-scraper library; platform changes may affect it. It does not bypass login walls, CAPTCHAs, or access controls.
 - Apple App Store and other review sources are not included yet.
-- No email is sent automatically.
-- Do not commit the local SQLite database, raw review exports, credentials, or personal data.
+- Fee explanation backed by official Groww sources, MCP approval workflow, Google Docs append, and Gmail draft creation are future stages.
+- No emails are sent automatically.
+
+## Privacy
+
+The SQLite database and raw CSV files are local and excluded from Git. Do not commit private customer data, credentials, or API keys.
