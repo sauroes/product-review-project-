@@ -17,44 +17,34 @@ st.set_page_config(page_title="Groww | Product Pulse", page_icon="📈", layout=
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-:root { --ink:#17211f; --muted:#53635c; --line:#dce5df; --green:#087f5b; }
-html, body, [data-testid="stAppViewContainer"], [data-testid="stApp"], .stApp,
-[data-testid="stAppViewContainer"] p, [data-testid="stAppViewContainer"] label,
-[data-testid="stAppViewContainer"] span, [data-testid="stAppViewContainer"] li,
-[data-testid="stAppViewContainer"] div { font-family:'DM Sans',sans-serif; }
-.stApp { background:#f7f9f7 !important; color:#17211f !important; }
-[data-testid="stAppViewContainer"] { color:#17211f !important; }
-[data-testid="stAppViewContainer"] p, [data-testid="stAppViewContainer"] label,
-[data-testid="stAppViewContainer"] span, [data-testid="stAppViewContainer"] li,
-[data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label,
-[data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"] p {
-  color:#26352f !important;
-}
+:root { --bg:#0b1210; --surface:#131e1a; --surface2:#1a2923; --ink:#f2f7f4; --muted:#b3c2ba; --line:#2a3b33; --green:#35c995; }
+html, body, [data-testid="stAppViewContainer"], [data-testid="stApp"], .stApp { background:#0b1210 !important; color:#f2f7f4 !important; font-family:'DM Sans',sans-serif !important; }
+[data-testid="stAppViewContainer"] { background:#0b1210 !important; }
+[data-testid="stAppViewContainer"] p, [data-testid="stAppViewContainer"] label, [data-testid="stAppViewContainer"] span, [data-testid="stAppViewContainer"] li, [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"] p { color:#d5e0d9 !important; }
 .block-container { max-width:1180px; padding-top:2rem; padding-bottom:3rem; }
-h1,h2,h3 { font-family:'Manrope',sans-serif !important; letter-spacing:-.035em; color:#17211f !important; }
-.hero { background:linear-gradient(120deg,#102b25,#174b3c); color:white !important; padding:30px 34px; border-radius:20px; margin-bottom:22px; }
-.hero-kicker { color:#a9d8c2 !important; text-transform:uppercase; letter-spacing:.13em; font-size:11px; font-weight:700; }
-.hero h1 { color:white !important; font-size:34px; margin:8px 0 6px; }
-.hero p { color:#e1eee8 !important; margin:0; font-size:14px; }
-.panel { background:white; border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin:8px 0 16px; color:#17211f !important; }
-div[data-testid="stMetric"] { background:white; border:1px solid var(--line); padding:15px 17px; border-radius:14px; }
-div[data-testid="stMetricLabel"], div[data-testid="stMetricLabel"] p { color:#53635c !important; opacity:1 !important; }
-div[data-testid="stMetricValue"], div[data-testid="stMetricValue"] div { color:#17211f !important; opacity:1 !important; }
-[data-testid="stTextInput"] input, [data-testid="stNumberInput"] input {
-  background:#ffffff !important; color:#17211f !important; border:1px solid #cbd8d0 !important;
-}
-[data-testid="stSelectbox"] div, [data-testid="stRadio"] label, [data-testid="stSlider"] {
-  color:#26352f !important;
-}
-div.stButton > button[kind="primary"] { background:#087f5b; color:white !important; border:0; border-radius:10px; font-weight:700; padding:.65rem 1.2rem; }
-div.stButton > button { border-radius:10px; }
-section[data-testid="stSidebar"] { background:#f0f4f1 !important; border-right:1px solid var(--line); }
-section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] span, section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] {
-  color:#26352f !important; opacity:1 !important;
-}
-.quote { border-left:3px solid #0a956a; background:#f3f8f5; color:#17211f !important; padding:13px 16px; border-radius:0 10px 10px 0; margin:9px 0; font-size:14px; }
-div[data-testid="stAlert"] { border-radius:12px; }
+h1,h2,h3,h4 { font-family:'Manrope',sans-serif !important; letter-spacing:-.035em; color:#f5faf7 !important; }
+.hero { background:linear-gradient(120deg,#102c24,#164b3a); color:#fff !important; padding:32px 36px; border:1px solid #285a47; border-radius:20px; margin-bottom:24px; box-shadow:0 14px 40px #0005; }
+.hero-kicker { color:#78e0b7 !important; text-transform:uppercase; letter-spacing:.13em; font-size:11px; font-weight:700; }
+.hero h1 { color:#fff !important; font-size:36px; margin:8px 0 6px; }
+.hero p { color:#d8eee4 !important; margin:0; font-size:14px; }
+.panel { background:#131e1a; border:1px solid #2a3b33; border-radius:16px; padding:20px 22px; margin:8px 0 16px; color:#f2f7f4 !important; }
+div[data-testid="stMetric"] { background:#131e1a !important; border:1px solid #2a3b33; padding:16px 18px; border-radius:14px; }
+div[data-testid="stMetricLabel"], div[data-testid="stMetricLabel"] p { color:#b3c2ba !important; opacity:1 !important; }
+div[data-testid="stMetricValue"], div[data-testid="stMetricValue"] div { color:#f5faf7 !important; opacity:1 !important; }
+[data-testid="stTextInput"] input, [data-testid="stNumberInput"] input, [data-testid="stSelectbox"] input, textarea { background:#17231e !important; color:#f5faf7 !important; border:1px solid #3a5146 !important; }
+[data-testid="stTextInput"] input::placeholder, textarea::placeholder { color:#9eafa5 !important; }
+[data-testid="stSelectbox"] div, [data-testid="stRadio"] label, [data-testid="stSlider"] { color:#e3ece7 !important; }
+div.stButton > button[kind="primary"] { background:#168b65 !important; color:#fff !important; border:1px solid #2bb985; border-radius:10px; font-weight:700; padding:.65rem 1.2rem; }
+div.stButton > button { background:#1a2923; color:#f2f7f4 !important; border:1px solid #3a5146; border-radius:10px; }
+section[data-testid="stSidebar"] { background:#101a16 !important; border-right:1px solid #2a3b33; }
+section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] label, section[data-testid="stSidebar"] span, section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] { color:#d5e0d9 !important; opacity:1 !important; }
+.quote { border-left:3px solid #35c995; background:#172720; color:#f2f7f4 !important; padding:14px 17px; border-radius:0 10px 10px 0; margin:10px 0; font-size:14px; }
+div[data-testid="stAlert"] { background:#182720; color:#f2f7f4 !important; border:1px solid #355344; border-radius:12px; }
+div[data-testid="stProgress"] > div > div { background:#35c995 !important; }
+hr { border-color:#2a3b33 !important; }
+[data-testid="stTabs"] button { color:#c5d4cb !important; }
+[data-testid="stTabs"] button[aria-selected="true"] { color:#58d9a6 !important; border-bottom-color:#35c995 !important; }
+[data-testid="stDataFrame"], [data-testid="stTable"] { background:#131e1a !important; }
 footer {visibility:hidden;}
 </style>
 """, unsafe_allow_html=True)
@@ -179,6 +169,9 @@ if "result" in st.session_state and "outputs" in st.session_state:
     with tab_themes:
         themes = result.get("themes", [])
         if themes:
+            chart_data = pd.DataFrame([{"Theme": t["theme"], "Supporting reviews": t["review_count"]} for t in themes[:5]]).set_index("Theme")
+            st.markdown("#### Theme frequency")
+            st.bar_chart(chart_data, color="#35c995")
             for idx, theme in enumerate(themes[:5], start=1):
                 st.markdown('<div class="panel">', unsafe_allow_html=True)
                 st.markdown(f"**{idx}. {theme['theme']}**")
